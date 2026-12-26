@@ -7,13 +7,16 @@ export default function StatusBadge({ type, label }) {
   const getBadgeStyle = () => {
     switch (type) {
       case 'INSTRUCTOR':
-        return { bg: '#e0e7ff', text: '#4338ca', border: '#c7d2fe', title: 'Giảng viên' };
+        return { bg: '#e0e7ff', text: '#4338ca', border: '#c7d2fe', title: label || 'Giảng viên' };
       case 'STUDENT':
-        return { bg: '#ecfdf5', text: '#065f46', border: '#a7f3d0', title: 'Sinh viên' };
+        return { bg: '#ecfdf5', text: '#065f46', border: '#a7f3d0', title: label || 'Sinh viên' };
       case 'ACTIVE':
+      case 'PUBLISHED':
       case 'ON_TIME':
       case 'COMPLETED':
-        return { bg: '#ecfdf5', text: '#047857', border: '#a7f3d0', title: label || 'Đúng hạn' };
+        return { bg: '#ecfdf5', text: '#047857', border: '#a7f3d0', title: label || 'Hoạt động' };
+      case 'DRAFT':
+        return { bg: '#f1f5f9', text: '#475569', border: '#cbd5e1', title: label || 'Bản nháp' };
       case 'LATE':
         return { bg: '#fef2f2', text: '#b91c1c', border: '#fecaca', title: label || 'Nộp muộn' };
       case 'PENDING':
@@ -38,7 +41,8 @@ export default function StatusBadge({ type, label }) {
         backgroundColor: style.bg,
         color: style.text,
         border: `1px solid ${style.border}`,
-        lineHeight: 1.2
+        lineHeight: 1.2,
+        whiteSpace: 'nowrap'
       }}
     >
       {style.title}

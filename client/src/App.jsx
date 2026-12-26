@@ -1,10 +1,12 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
 import useAuth from './hooks/useAuth';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './features/auth/Login';
+import Profile from './features/auth/Profile';
 import InstructorCourses from './features/courses/InstructorCourses';
 import CourseDetailManager from './features/courses/CourseDetailManager';
 import InstructorGrading from './features/assignments/InstructorGrading';
@@ -48,61 +50,75 @@ function MainLayout({ children }) {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Màn hình Đăng nhập (UI01) */}
-          <Route path="/login" element={<Login />} />
+    <ToastProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* Màn hình Đăng nhập & Đăng ký (UI01) */}
+            <Route path="/login" element={<Login />} />
 
-          {/* Điều hướng trang gốc */}
-          <Route path="/" element={<HomeRedirect />} />
+            {/* Điều hướng trang gốc */}
+            <Route path="/" element={<HomeRedirect />} />
 
-          {/* Khu vực Giảng viên (Protected - Role: INSTRUCTOR) */}
-          <Route
-            path="/instructor/*"
-            element={
-              <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
-                <MainLayout>
-                  <Routes>
-                    {/* UI02: Quản lý danh sách khóa học */}
-                    <Route path="courses" element={<InstructorCourses />} />
-                    {/* UI03: Quản lý chi tiết bài giảng, chương mục, giao bài tập */}
-                    <Route path="courses/:courseId" element={<CourseDetailManager />} />
-                    {/* UI08: Quản lý chấm điểm & bài nộp */}
-                    <Route path="grading" element={<InstructorGrading />} />
-                    {/* Fallback Giảng viên */}
-                    <Route path="*" element={<Navigate to="/instructor/courses" replace />} />
-                  </Routes>
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
+            {/* Hồ sơ cá nhân (dùng chung cho cả Giảng viên & Sinh viên) */}
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute allowedRoles={['INSTRUCTOR', 'STUDENT']}>
+                  <MainLayout>
+                    <Profile />
+                  </MainLayout>
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Khu vực Sinh viên (Protected - Role: STUDENT) */}
-          <Route
-            path="/student/*"
-            element={
-              <ProtectedRoute allowedRoles={['STUDENT']}>
-                <MainLayout>
-                  <Routes>
-                    {/* UI04: Khóa học đã đăng ký */}
-                    <Route path="courses" element={<StudentCourses />} />
-                    {/* UI05 & UI06: Xem bài giảng, học trực tuyến & nộp bài tập */}
-                    <Route path="courses/:courseId" element={<StudentCourseStudy />} />
-                    {/* UI04: Khám phá & tìm kiếm khóa học để đăng ký */}
-                    <Route path="explore" element={<ExploreCourses />} />
-                    {/* Fallback Sinh viên */}
-                    <Route path="*" element={<Navigate to="/student/courses" replace />} />
-                  </Routes>
-                </MainLayout>
-              </ProtectedRoute>
-            }
-          />
+            {/* Khu vực Giảng viên (Protected - Role: INSTRUCTOR) */}
+            <Route
+              path="/instructor/*"
+              element={
+                <ProtectedRoute allowedRoles={['INSTRUCTOR']}>
+                  <MainLayout>
+                    <Routes>
+                      {/* UI02: Quản lý danh sách khóa học */}
+                      <Route path="courses" element={<InstructorCourses />} />
+                      {/* UI03: Quản lý chi tiết chương mục, bài giảng, bài tập & sinh viên */}
+                      <Route path="courses/:courseId" element={<CourseDetailManager />} />
+                      {/* UI08: Quản lý chấm điểm & bài nộp */}
+                      <Route path="grading" element={<InstructorGrading />} />
+                      {/* Fallback Giảng viên */}
+                      <Route path="*" element={<Navigate to="/instructor/courses" replace />} />
+                    </Routes>
+                  </MainLayout>
+                </ProtectedRoute>
+              }
+            />
 
-          {/* Bắt các đường dẫn không hợp lệ */}
-          <Route path="*" element={<HomeRedirect />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            {/* Khu vực Sinh viên (Protected - Role: STUDENT) */}
+            <Route
+              path="/student/*"
+              element={
+                <ProtectedRoute allowedRoles={['STUDENT']}>
+                  <MainLayout>
+                    <Routes>
+                      {/* UI04: Khóa học đã đăng ký */}
+                      <Route path="courses" element={<StudentCourses />} />
+                      {/* UI05 & UI06: Xem chi tiết / học trực tuyến / nộp bài / chứng chỉ */}
+                      <Route path="courses/:courseId" element={<StudentCourseStudy />} />
+                      {/* UI04: Khám phá & tìm kiếm khóa học để đăng ký */}
+                      <Route path="explore" element={<ExploreCourses />} />
+                      {/* Fallback Sinh viên */}
+                      <Route path="*" element={<Navigate to="/student/courses" replace />} />
+                    </Routes>
+                  </MainLayout>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Bắt các đường dẫn không hợp lệ */}
+            <Route path="*" element={<HomeRedirect />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ToastProvider>
   );
 }

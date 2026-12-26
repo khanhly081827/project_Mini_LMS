@@ -1,6 +1,7 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const errorHandler = require('./middlewares/errorHandler');
 const authRoutes = require('./modules/auth/auth.routes');
@@ -10,15 +11,25 @@ const assignmentsRoutes = require('./modules/assignments/assignments.routes');
 
 const app = express();
 
-// 1. Cấu hình CORS
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:3000';
-app.use(cors({
-  origin: allowedOrigin,
-  credentials: true
-}));
+// 1. Cấu hình CORS (hỗ trợ cả localhost:3000 và cấu hình từ CLIENT_URL)
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
+    credentials: true
+  })
+);
 
 // 2. Parse JSON & URL-encoded request body
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true }));
 
 // 3. Health check endpoint
